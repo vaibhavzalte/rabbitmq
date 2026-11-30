@@ -12,6 +12,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
     public static final String ORDERS_EXCHANGE = "orders.exchange";
+
+    public static final String INVENTORY_QUEUE = "inventory.orders.queue";
+    public static final String INVENTORY_ROUTING_KEY = "inventory.orders.routing.key";
+
     public static final String NOTIFICATION_QUEUE = "notification.orders.queue";
     public static final String NOTIFICATION_ROUTING_KEY = "notification.orders.routing.key";
 
@@ -21,17 +25,31 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    Queue inventoryQueue() {
+        return new Queue(INVENTORY_QUEUE);
+    }
+
+    @Bean
     Queue notificationQueue() {
         return new Queue(NOTIFICATION_QUEUE);
     }
 
     @Bean
-    Binding binding(Queue queue, DirectExchange exchange) {
+    Binding inventoryBinding(){
         return BindingBuilder
-                .bind(queue).
-                to(exchange)
+                .bind(inventoryQueue())
+                .to(ordersExchange())
+                .with(INVENTORY_ROUTING_KEY);
+    }
+
+    @Bean
+    Binding notificationBinding() {
+        return BindingBuilder
+                .bind(notificationQueue()).
+                to(ordersExchange())
                 .with(NOTIFICATION_ROUTING_KEY);
     }
+
 
     @Bean
     MessageConverter messageConverter() {
