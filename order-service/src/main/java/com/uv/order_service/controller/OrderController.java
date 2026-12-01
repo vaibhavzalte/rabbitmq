@@ -18,7 +18,7 @@ public class OrderController {
         return asyncOrderService.directInventory(event);
     }
 
-    @PostMapping("/direct/notifications")
+    @PostMapping("/direct/notification")
     public String directNotifications(@RequestBody OrderCreateEvent event) {
         return asyncOrderService.directNotifications(event);
     }

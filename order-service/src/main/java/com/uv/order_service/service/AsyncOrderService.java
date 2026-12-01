@@ -14,7 +14,7 @@ public class AsyncOrderService {
     public String directInventory(OrderCreateEvent event) {
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.DIRECT_EXCHANGE,
-                RabbitMQConfig.DIRECT_INVENTORY_QUEUE,
+                RabbitMQConfig.INVENTORY_ROUTING_KEY,
                 event
         );
         return "Message sent to Inventory using Direct Exchange";
@@ -23,14 +23,19 @@ public class AsyncOrderService {
     public String directNotifications(OrderCreateEvent event) {
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.DIRECT_EXCHANGE,
-                RabbitMQConfig.DIRECT_NOTIFICATION_QUEUE,
+                RabbitMQConfig.NOTIFICATION_ROUTING_KEY,
                 event
         );
         return "Message sent to Notifications using Direct Exchange";
     }
 
     public String topicCreated(OrderCreateEvent event) {
-        return null;
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.TOPIC_EXCHANGE,
+                "order.create",
+                event
+        );
+            return "Order created event sent using topic exchange";
     }
 
     public String topicPaymentFailed(OrderCreateEvent event) {
