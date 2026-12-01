@@ -11,17 +11,57 @@ import org.springframework.stereotype.Service;
 public class AsyncOrderService {
     private final RabbitTemplate rabbitTemplate;
 
-    public String placeOrder(Long productId) {
-        OrderCreateEvent event = new OrderCreateEvent(1L, 1L, productId, 10);
+    public String directInventory(OrderCreateEvent event) {
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.ORDERS_EXCHANGE,
-                RabbitMQConfig.INVENTORY_ROUTING_KEY,
+                RabbitMQConfig.DIRECT_EXCHANGE,
+                RabbitMQConfig.DIRECT_INVENTORY_QUEUE,
                 event
         );
+        return "Message sent to Inventory using Direct Exchange";
+    }
+
+    public String directNotifications(OrderCreateEvent event) {
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.ORDERS_EXCHANGE,
-                RabbitMQConfig.NOTIFICATION_ROUTING_KEY,
-                event);
-        return "Order placed successfully";
+                RabbitMQConfig.DIRECT_EXCHANGE,
+                RabbitMQConfig.DIRECT_NOTIFICATION_QUEUE,
+                event
+        );
+        return "Message sent to Notifications using Direct Exchange";
+    }
+
+    public String topicCreated(OrderCreateEvent event) {
+        return null;
+    }
+
+    public String topicPaymentFailed(OrderCreateEvent event) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.TOPIC_EXCHANGE,
+                "order.payment.failed",
+                event
+        );
+        return "Order payment failed event sent using Topic Exchange";
+    }
+
+    public String fanout(OrderCreateEvent event) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.FANOUT_EXCHANGE,
+                "",
+                event
+        );
+        return "Message sent to all queues using Fanout Exchange";
+    }
+
+    public String headers(String department, OrderCreateEvent event) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.HEADERS_EXCHANGE,
+                "",
+                event,
+                message -> {
+                    message.getMessageProperties()
+                            .setHeader("department", department);
+                    return message;
+                }
+        );
+        return "Message sent to Headers Exchange with department header";
     }
 }

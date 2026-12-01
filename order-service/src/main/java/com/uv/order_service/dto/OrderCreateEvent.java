@@ -4,6 +4,7 @@ public record OrderCreateEvent(
         Long orderId,
         Long customerId,
         Long productId,
-        int quantity
+        Integer quantity,
+        Double price
 ) {
 }
