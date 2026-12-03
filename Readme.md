@@ -99,3 +99,30 @@ Consumer: Notification Service receives and processes the message.
 - Topic: We pass a routing key with a pattern-based binding.
 - Fanout: Routing key is ignored.
 - Headers: We pass a message header.
+
+#### Phase 1 – Message reliability
+
+1. Message Acknowledgment (ACK)
+   Manual ACK, AUTO ACK, NACK and REJECT.
+2. Message Retry
+   Retry failed messages, retry intervals, maximum attempts.
+3. Dead Letter Exchange (DLX) and Dead Letter Queue (DLQ)
+   Where permanently failed messages go.
+4. Prefetch Count
+   Control how many unacknowledged messages a consumer receives.
+5. Durability and Persistence
+   Durable queues, persistent messages and delivery guarantees.
+
+#### Phase 2 – Advanced message handling
+6. Publisher Confirms
+7. Publisher Returns (unroutable messages)
+8. Message TTL and Queue Expiration
+9. Idempotent Consumers and Duplicate Messages
+10. Competing Consumers and Concurrency
+
+#### Phase 3 – Production-level concepts
+11. Quorum Queues and High Availability
+12. Message Ordering
+13. Transactional Outbox Pattern
+14. RabbitMQ Monitoring and Management UI
+15. Graceful Shutdown and Consumer Recovery
