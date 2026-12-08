@@ -3,6 +3,7 @@ package com.uv.order_service.service;
 import com.uv.order_service.config.RabbitMQConfig;
 import com.uv.order_service.dto.OrderCreateEvent;
 import lombok.AllArgsConstructor;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
@@ -12,11 +13,20 @@ public class AsyncOrderService {
     private final RabbitTemplate rabbitTemplate;
 
     public String directInventory(OrderCreateEvent event) {
+        CorrelationData correlationData = new CorrelationData("inventory-correlation-id-1");
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.DIRECT_EXCHANGE,
                 RabbitMQConfig.INVENTORY_ROUTING_KEY,
-                event
+                event,
+                correlationData
         );
+        correlationData.getFuture().whenComplete((result, exception) -> {
+            if (exception != null) {
+                System.err.println("Error occurred while sending message to Inventory: " + exception.getMessage());
+            } else if(result.ack()) {
+                System.out.println("Message confirmed by rabbitMQ");
+            }
+        });
         return "Message sent to Inventory using Direct Exchange";
     }
 
